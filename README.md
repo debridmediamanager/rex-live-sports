@@ -1,19 +1,14 @@
 # rex-live-sports
 
-The sports channels of your [live-sports](https://github.com/yowmamasita/live-sports-public) server
-as a library in [rex](https://rex.debridmediamanager.com), so they play in every Plex app. Nothing
-is recorded: when someone presses play, rex reads the channel from live-sports as it airs.
+Your [live-sports](https://github.com/yowmamasita/live-sports-public) channels in
+[rex](https://rex.debridmediamanager.com). They play in every Plex app. Nothing is recorded. rex reads
+each channel from live-sports as it airs.
 
-- **Only channels that play.** live-sports checks every channel every few minutes. Whatever
-  passes shows up in the **Live Sports** library within five minutes, and what stops playing
-  leaves it.
-- **Sorted the way live-sports sorts them.** Each group is a collection in the library:
-  `Live: Football`, `Live: Tennis ATP`, `Sports: UK` and so on.
-- **Channel logos.** Each channel gets a poster and a background with its logo, from
-  [iptv-org](https://github.com/iptv-org/database)'s channel list (about three in four sports
-  channels have one), or with its name where there is no logo, such as a single match.
-- **Live, not a recording.** rex plays each channel as a live broadcast, with no end and no
-  resume point, and never marks it watched.
+- **Only channels that play.** live-sports checks each channel every few minutes. A passing channel
+  appears in **Live Sports** within five minutes. A stopped channel leaves it.
+- **The same groups as live-sports.** Each group becomes a library collection such as `Live: Football`.
+- **Channel logos.** Channels use logos from [iptv-org](https://github.com/iptv-org/database) when one exists.
+- **Live broadcasts.** There is no end or resume point and Plex never marks them watched.
 - **A TV guide.** Each channel is also a channel of rex's **Live TV**, with its own number and
   what is on it: Plex Web and Plex for Android show the guide and What's On, and play a channel from there.
   See [Live TV](#live-tv).
