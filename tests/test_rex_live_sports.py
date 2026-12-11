@@ -470,6 +470,31 @@ class SyncOnce(unittest.TestCase):
         self.assertEqual(channels["Pluto TV Kultfilme"]["guide"][0]["title"], "Pluto TV Kultfilme")  # not in the fixture
 
 
+class FeedToken(unittest.TestCase):
+    def test_rex_is_sent_its_feed_token_when_there_is_one(self):
+        given = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_PUT(self):
+                given.append(self.headers.get("Authorization"))
+                self.send_response(200)
+                self.send_header("Content-Length", "2")
+                self.end_headers()
+                self.wfile.write(b"{}")
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        base = "http://127.0.0.1:%d" % server.server_address[1]
+        with tempfile.TemporaryDirectory() as work:
+            rex_live_sports.Sync(config(work, base)).register()
+            rex_live_sports.Sync(config(work, base, rex_feed_token="s3cret")).register()
+        self.assertEqual(given, [None, "Bearer s3cret"])
+
+
 class Numbers(unittest.TestCase):
     def setUp(self):
         self.config = {"cache": tempfile.mkdtemp(prefix="rex-live-sports-")}

@@ -91,6 +91,7 @@ Edit `config.json` and restart:
 |---|---|---|
 | `live_sports_url` | `http://127.0.0.1:8765` | Your live-sports server, at an address rex reaches too |
 | `rex_url` | `http://127.0.0.1:32400` | rex's address |
+| `rex_feed_token` | none | rex's `REX_FEED_TOKEN`, where rex was started with one |
 | `listen` | `127.0.0.1:9983` | Where the relay answers. rex reads each channel and its pictures through it |
 | `relay_url` | `http://<listen>` | The address rex reads the relay at, when rex runs on another machine or in Docker |
 | `groups` | `["Live:", "Sports"]` | Which of live-sports' groups to take, by how their names start. `["Live:"]` takes only events and 24/7 event channels; add `"TV:"` for its general TV and `"Pluto:"` for Pluto TV's channels |

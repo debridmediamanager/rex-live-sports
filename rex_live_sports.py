@@ -59,6 +59,7 @@ LOG = logging.getLogger("rex-live-sports")
 DEFAULTS = {
     "live_sports_url": "http://127.0.0.1:8765",
     "rex_url": "http://127.0.0.1:32400",
+    "rex_feed_token": "",
     "source": "live-sports",
     "listen": "127.0.0.1:9983",
     "relay_url": None,
@@ -527,9 +528,11 @@ class Sync:
         self.now = time.time
 
     def rex(self, method, path, body=None):
+        headers = {"Content-Type": "application/json", "Accept": "application/json"}
+        if self.config["rex_feed_token"]:
+            headers["Authorization"] = "Bearer " + self.config["rex_feed_token"]
         request = urllib.request.Request(self.config["rex_url"].rstrip("/") + path, method=method,
-                                         data=None if body is None else json.dumps(body).encode(),
-                                         headers={"Content-Type": "application/json", "Accept": "application/json"})
+                                         data=None if body is None else json.dumps(body).encode(), headers=headers)
         with urllib.request.urlopen(request, timeout=600) as response:
             return json.loads(response.read() or b"{}")
 
