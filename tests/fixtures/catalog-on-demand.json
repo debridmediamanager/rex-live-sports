@@ -1,0 +1,724 @@
+{
+ "metas": [
+  {
+   "id": "lstv-dl-432",
+   "name": "Arena Sport 1 Croatia",
+   "key": "arenasport1/croatia",
+   "type": "tv",
+   "poster": "http://live-sports/poster/Arena%20Sport%201%20Croatia.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-945",
+   "name": "Arena Sport 10 Serbia",
+   "key": "arenasport10/serbia",
+   "type": "tv",
+   "poster": "http://live-sports/poster/Arena%20Sport%2010%20Serbia.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-434",
+   "name": "Arena Sport 3 Croatia",
+   "key": "arenasport3/croatia",
+   "type": "tv",
+   "poster": "http://live-sports/poster/Arena%20Sport%203%20Croatia.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-940",
+   "name": "Arena Sport 5 Serbia",
+   "key": "arenasport5/serbia",
+   "type": "tv",
+   "poster": "http://live-sports/poster/Arena%20Sport%205%20Serbia.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-73",
+   "name": "CANAL+ Sport 2 Poland",
+   "key": "canalplussport2/poland",
+   "type": "tv",
+   "poster": "http://live-sports/poster/CANAL%2B%20Sport%202%20Poland.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-75",
+   "name": "Canal+ Sport 5 Poland",
+   "key": "canalplussport5/poland",
+   "type": "tv",
+   "poster": "http://live-sports/poster/Canal%2B%20Sport%205%20Poland.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-9",
+   "name": "Canal+ Sport 6 Poland",
+   "key": "canalplussport6/poland",
+   "type": "tv",
+   "poster": "http://live-sports/poster/Canal%2B%20Sport%206%20Poland.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-48",
+   "name": "Canal+ Sport Poland",
+   "key": "canalplussport/poland",
+   "type": "tv",
+   "poster": "http://live-sports/poster/Canal%2B%20Sport%20Poland.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-1063",
+   "name": "Canal+ Sport SK",
+   "key": "canalplussportsk/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/Canal%2B%20Sport%20SK.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-20",
+   "name": "DAZN Baloncesto",
+   "key": "daznbaloncesto/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/DAZN%20Baloncesto.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-455",
+   "name": "DAZN Eleven 1 Portugal",
+   "key": "dazneleven1/portugal",
+   "type": "tv",
+   "poster": "http://live-sports/poster/DAZN%20Eleven%201%20Portugal.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-456",
+   "name": "DAZN Eleven 2 Portugal",
+   "key": "dazneleven2/portugal",
+   "type": "tv",
+   "poster": "http://live-sports/poster/DAZN%20Eleven%202%20Portugal.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-538",
+   "name": "DAZN LaLiga",
+   "key": "daznlaliga#dl-538/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/DAZN%20LaLiga.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-3086",
+   "name": "DAZN LaLiga",
+   "key": "daznlaliga#dl-3086/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/DAZN%20LaLiga.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-55",
+   "name": "DAZN PPV",
+   "key": "daznppv/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/DAZN%20PPV.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-466",
+   "name": "Diema Sport 2 Bulgaria",
+   "key": "diemasport2/bulgaria",
+   "type": "tv",
+   "poster": "http://live-sports/poster/Diema%20Sport%202%20Bulgaria.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-400",
+   "name": "Digi Sport 1 Romania",
+   "key": "digisport1/romania",
+   "type": "tv",
+   "poster": "http://live-sports/poster/Digi%20Sport%201%20Romania.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-401",
+   "name": "Digi Sport 2 Romania",
+   "key": "digisport2/romania",
+   "type": "tv",
+   "poster": "http://live-sports/poster/Digi%20Sport%202%20Romania.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-403",
+   "name": "Digi Sport 4 Romania",
+   "key": "digisport4/romania",
+   "type": "tv",
+   "poster": "http://live-sports/poster/Digi%20Sport%204%20Romania.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-82",
+   "name": "ESPN 2 Brazil",
+   "key": "espn2/brazil",
+   "type": "tv",
+   "poster": "http://live-sports/poster/ESPN%202%20Brazil.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-386",
+   "name": "ESPN 2 NL",
+   "key": "espn2nl/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/ESPN%202%20NL.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-149",
+   "name": "ESPN Argentina",
+   "key": "espn/argentina",
+   "type": "tv",
+   "poster": "http://live-sports/poster/ESPN%20Argentina.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-81",
+   "name": "ESPN Brazil",
+   "key": "espn/brazil",
+   "type": "tv",
+   "poster": "http://live-sports/poster/ESPN%20Brazil.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-15",
+   "name": "ESPN+ USA",
+   "key": "espnplus#dl-15/united states",
+   "type": "tv",
+   "poster": "http://live-sports/poster/ESPN%2B%20USA.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-8",
+   "name": "ESPN+ USA",
+   "key": "espnplus#dl-8/united states",
+   "type": "tv",
+   "poster": "http://live-sports/poster/ESPN%2B%20USA.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-71",
+   "name": "Eleven Sports 1 Poland",
+   "key": "elevensport1/poland",
+   "type": "tv",
+   "poster": "http://live-sports/poster/Eleven%20Sports%201%20Poland.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-894",
+   "name": "EuroSport 1 CZ",
+   "key": "eurosport1cz/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/EuroSport%201%20CZ.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-772",
+   "name": "EuroSport 1 France",
+   "key": "eurosport1/france",
+   "type": "tv",
+   "poster": "http://live-sports/poster/EuroSport%201%20France.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-903",
+   "name": "EuroSport 1 PT",
+   "key": "eurosport1pt/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/EuroSport%201%20PT.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-dl-57",
+   "name": "EuroSport 1 Poland",
+   "key": "eurosport1/poland",
+   "type": "tv",
+   "poster": "http://live-sports/poster/EuroSport%201%20Poland.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports"
+   ],
+   "genre": "Sports"
+  },
+  {
+   "id": "lstv-cm-e1089-2",
+   "name": "Smack Down (CMV WWE)",
+   "key": "smackdown/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/Smack%20Down%20%28CMV%20WWE%29.svg",
+   "posterShape": "square",
+   "genres": [
+    "Live: Boxing"
+   ],
+   "genre": "Live: Boxing"
+  },
+  {
+   "id": "lstv-cm-e1090-1",
+   "name": "WWE Raw (HD SERVER)",
+   "key": "wweraw/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/WWE%20Raw%20%28HD%20SERVER%29.svg",
+   "posterShape": "square",
+   "genres": [
+    "Live: Boxing"
+   ],
+   "genre": "Live: Boxing"
+  },
+  {
+   "id": "lstv-cm-e15978-4",
+   "name": "South Africa vs England (EUROSPORT HD)",
+   "key": "southafricavsengland/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/South%20Africa%20vs%20England%20%28EUROSPORT%20HD%29.svg",
+   "posterShape": "square",
+   "genres": [
+    "Live: Cricket"
+   ],
+   "genre": "Live: Cricket"
+  },
+  {
+   "id": "lstv-cm-c184-0",
+   "name": "BAHRAIN SPORTS 1",
+   "key": "bahrainsport1/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/BAHRAIN%20SPORTS%201.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c184-1",
+   "name": "BAHRAIN SPORTS 2",
+   "key": "bahrainsport2/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/BAHRAIN%20SPORTS%202.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c1310-0",
+   "name": "COMBATE GLOBAL",
+   "key": "combateglobal/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/COMBATE%20GLOBAL.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c187-0",
+   "name": "COSMOTE 1",
+   "key": "cosmote1/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/COSMOTE%201.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c187-1",
+   "name": "COSMOTE 2",
+   "key": "cosmote2/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/COSMOTE%202.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c187-2",
+   "name": "COSMOTE 3",
+   "key": "cosmote3/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/COSMOTE%203.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c187-3",
+   "name": "COSMOTE 4",
+   "key": "cosmote4/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/COSMOTE%204.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c187-4",
+   "name": "COSMOTE 5",
+   "key": "cosmote5/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/COSMOTE%205.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c187-5",
+   "name": "COSMOTE 6",
+   "key": "cosmote6/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/COSMOTE%206.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c187-6",
+   "name": "COSMOTE 7",
+   "key": "cosmote7/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/COSMOTE%207.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c187-8",
+   "name": "COSMOTE 9",
+   "key": "cosmote9/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/COSMOTE%209.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c226-0",
+   "name": "NBC NEWS NOW",
+   "key": "nbcnewsnow/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/NBC%20NEWS%20NOW.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c226-2",
+   "name": "NBC Sports Now",
+   "key": "nbcsportnow/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/NBC%20Sports%20Now.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c184-2",
+   "name": "OMAN SPORTS",
+   "key": "omansport/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/OMAN%20SPORTS.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c1306-0",
+   "name": "PAC 12 INSIDER",
+   "key": "pac12insider/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/PAC%2012%20INSIDER.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c43-1",
+   "name": "PTV HD",
+   "key": "ptv/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/PTV%20HD.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c1309-0",
+   "name": "STRONGMAN CHAMPIONS LEAGUE",
+   "key": "strongmanchampionsleague/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/STRONGMAN%20CHAMPIONS%20LEAGUE.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c218-1",
+   "name": "TENNIS PLUS",
+   "key": "tennisplus/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/TENNIS%20PLUS.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c34-3",
+   "name": "WILLOW EX",
+   "key": "willowex/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/WILLOW%20EX.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c120-0",
+   "name": "WWE - HD",
+   "key": "wwe/united states",
+   "type": "tv",
+   "poster": "http://live-sports/poster/WWE%20-%20HD.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c185-1",
+   "name": "adsports Premium 2 - AQ",
+   "key": "adsportspremium2aq/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/adsports%20Premium%202%20-%20AQ.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c26-5",
+   "name": "beIN Sports Xtra",
+   "key": "beinsportxtra/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/beIN%20Sports%20Xtra.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c26-7",
+   "name": "bein sports HD1",
+   "key": "beinsporthd1/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/bein%20sports%20HD1.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c26-8",
+   "name": "bein sports HD2",
+   "key": "beinsporthd2/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/bein%20sports%20HD2.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c26-9",
+   "name": "bein sports HD3",
+   "key": "beinsporthd3/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/bein%20sports%20HD3.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c26-10",
+   "name": "bein sports SD1",
+   "key": "beinsportsd1/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/bein%20sports%20SD1.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  },
+  {
+   "id": "lstv-cm-c26-11",
+   "name": "bein sports SD2",
+   "key": "beinsportsd2/",
+   "type": "tv",
+   "poster": "http://live-sports/poster/bein%20sports%20SD2.svg",
+   "posterShape": "square",
+   "genres": [
+    "Sports: CMV"
+   ],
+   "genre": "Sports: CMV"
+  }
+ ]
+}

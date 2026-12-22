@@ -47,6 +47,15 @@ with open(os.path.join(HERE, "fixtures", "epgshare01.html"), "rb") as _handle:
     EPGSHARE01 = _handle.read()
 with open(os.path.join(HERE, "fixtures", "epgshare01-UK1.xml.gz"), "rb") as _handle:
     EPGSHARE01_UK = _handle.read()
+# live-sports on zen at 2026-12-22 00:20 UTC, after DaddyLive went on demand: its catalog and
+# /api/channels cut to 30 DaddyLive channels of the Sports group and 30 checked ones, and the
+# probe of one DaddyLive channel through live-sports, from fun.
+with open(os.path.join(HERE, "fixtures", "catalog-on-demand.json")) as _handle:
+    CATALOG_ON_DEMAND = json.load(_handle)
+with open(os.path.join(HERE, "fixtures", "api-channels-on-demand.json")) as _handle:
+    API_CHANNELS_ON_DEMAND = json.load(_handle)
+with open(os.path.join(HERE, "fixtures", "probe-dl-73.json")) as _handle:
+    PROBE_DL = json.load(_handle)
 with open(os.path.join(HERE, "fixtures", "catalog-keyed.json")) as _handle:
     CATALOG_KEYED = json.load(_handle)
 ESPN = {}
@@ -470,6 +479,133 @@ class SyncOnce(unittest.TestCase):
         self.assertEqual(channels["Pluto TV Kultfilme"]["guide"][0]["title"], "Pluto TV Kultfilme")  # not in the fixture
 
 
+class OnDemand(unittest.TestCase):
+    """live-sports starts at most four on-demand (DaddyLive) channels in ten minutes; probing
+    each listed one took every start (fun, 2026-12-22: dl-397, dl-45, dl-53, dl-385 probed and the
+    next viewer answered 429), and a channel answered 429 was dropped as dead."""
+
+    def setUp(self):
+        self.work = tempfile.mkdtemp(prefix="rex-live-sports-")
+        self.calls = []
+        self.routes = dict(iptv_routes(), **{"/catalog/tv/all.json": CATALOG_ON_DEMAND,
+                                             "/api/channels": API_CHANNELS_ON_DEMAND})
+        self.server, base = serve(self.routes, self.calls)
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        offline(self, base)
+        self.log = os.path.join(self.work, "probed.txt")
+        os.environ["FAKE_FFPROBE_LOG"] = self.log
+        self.addCleanup(os.environ.pop, "FAKE_FFPROBE_LOG")
+        self.config = config(self.work, base)
+        self.sync = rex_live_sports.Sync(self.config)
+        self.on_demand = {row["id"] for row in API_CHANNELS_ON_DEMAND if row.get("on_demand")}
+        self.real_get_json = rex_live_sports.get_json
+
+    def pushed(self):
+        return {item["id"]: item for path, body in self.calls if path.endswith("/snapshot") for item in body["items"]}
+
+    def probed(self):
+        try:
+            with open(self.log) as handle:
+                return [line.strip().rsplit("/", 1)[1] for line in handle if line.strip()]
+        except OSError:
+            return []
+
+    def test_on_demand_channels_are_pushed_unprobed(self):
+        self.assertEqual(len(self.on_demand), 30)
+        self.sync.once()
+        self.assertFalse(self.on_demand & set(self.probed()), "an on-demand channel was probed")
+        pushed = self.pushed()
+        routed = {channel: key for key, channel in self.sync.routes.items()}
+        names = {item["name"].strip().lower() for item in pushed.values()}
+        for meta in CATALOG_ON_DEMAND["metas"]:
+            channel = meta["id"][len("lstv-"):]
+            if channel in self.on_demand:
+                self.assertIn(meta["name"].strip().lower(), names, channel)
+        item = pushed["ls-" + routed["dl-432"]]
+        self.assertEqual(item["media_info"]["format"]["format_name"], "hls")
+        self.assertTrue(rex_live_sports.playable(item["media_info"]))
+        self.assertTrue(rex_live_sports.live(item["media_info"]))
+        # The template is the real DaddyLive probe's streams.
+        self.assertEqual([(s["codec_type"], s["codec_name"], s.get("width"), s.get("height"))
+                          for s in item["media_info"]["streams"]],
+                         [(s["codec_type"], s["codec_name"], s.get("width"), s.get("height")) for s in PROBE_DL["streams"]])
+        self.assertTrue(item["display"]["thumb"])  # listed with its pictures
+
+    def test_a_kept_probe_of_an_on_demand_channel_is_used(self):
+        os.makedirs(self.config["cache"], exist_ok=True)
+        kept = dict(PROBE, streams=[dict(stream, field_order="progressive") if stream.get("codec_type") == "video" else stream
+                                    for stream in PROBE["streams"]])
+        with open(os.path.join(self.config["cache"], "dl-432.json"), "w") as handle:
+            json.dump(kept, handle)
+        old = time.time() - 30 * 86400
+        os.utime(os.path.join(self.config["cache"], "dl-432.json"), (old, old))
+        self.sync.once()
+        routed = {channel: key for key, channel in self.sync.routes.items()}
+        self.assertEqual(self.pushed()["ls-" + routed["dl-432"]]["media_info"], kept)
+        self.assertNotIn("dl-432", self.probed())
+
+    def test_a_channel_told_to_wait_is_not_dropped(self):
+        checked = next(row["id"] for row in API_CHANNELS_ON_DEMAND if not row.get("on_demand"))
+        os.environ["FAKE_FFPROBE_429"] = checked
+        self.addCleanup(os.environ.pop, "FAKE_FFPROBE_429")
+        self.sync.once()
+        self.assertIn(checked, self.probed())
+        routed = {channel: key for key, channel in self.sync.routes.items()}
+        self.assertIn("ls-" + routed[checked], self.pushed())
+        self.assertFalse(os.path.exists(os.path.join(self.config["cache"], checked + ".json")))  # nothing kept from it
+
+    def test_a_dead_channel_is_still_dropped(self):
+        checked = next(row["id"] for row in API_CHANNELS_ON_DEMAND if not row.get("on_demand"))
+        os.environ["FAKE_FFPROBE_FAIL"] = checked
+        self.addCleanup(os.environ.pop, "FAKE_FFPROBE_FAIL")
+        self.sync.once()
+        routed = {channel: key for key, channel in self.sync.routes.items()}
+        self.assertNotIn("ls-" + routed[checked], self.pushed())
+
+
+    def test_a_transient_api_failure_probes_no_on_demand_channel(self):
+        # /api/channels answering 500 (or timing out) says nothing about which channels are on
+        # demand; probing them all would take every start live-sports allows.
+        with unittest.mock.patch.object(rex_live_sports, "get_json", side_effect=self.flaky_get_json):
+            self.sync.once()
+        self.assertFalse(self.on_demand & set(self.probed()))
+        self.assertFalse(self.pushed())  # waited for the next round instead
+
+    def flaky_get_json(self, url, timeout=60):
+        if url.endswith("/api/channels"):
+            raise urllib.error.HTTPError(url, 500, "Internal Server Error", {}, None)
+        return self.real_get_json(url, timeout)
+
+    def test_a_measured_copy_wins_over_an_on_demand_one(self):
+        # Two copies of one channel: a checked one and DaddyLive's. The row plays the checked one.
+        dl = next(meta for meta in CATALOG_ON_DEMAND["metas"] if meta["id"][len("lstv-"):] in self.on_demand)
+        checked = next(meta for meta in CATALOG_ON_DEMAND["metas"] if meta["id"][len("lstv-"):] not in self.on_demand)
+        twin = dict(checked, name=dl["name"])
+        self.routes["/catalog/tv/all.json"] = {"metas": [dl, twin]}
+        self.sync.once()
+        pushed = list(self.pushed().values())
+        self.assertEqual(len(pushed), 1)
+        self.assertEqual(pushed[0]["media_info"], self.kept_probe(twin["id"][len("lstv-"):]))
+        self.assertEqual(self.sync.routes[pushed[0]["id"][len("ls-"):]], twin["id"][len("lstv-"):])
+
+    def kept_probe(self, channel):
+        with open(os.path.join(self.config["cache"], channel + ".json")) as handle:
+            return json.load(handle)
+
+    def test_paced_reads_the_status_not_a_channel_id(self):
+        self.assertTrue(rex_live_sports.paced(RuntimeError(
+            "[http @ 0x55] HTTP error 429 Too Many Requests\nhttp://x/stream/dl-1: Server returned 4XX Client Error")))
+        self.assertFalse(rex_live_sports.paced(RuntimeError(
+            "http://x/stream/cv-9652429: Server returned 503 Service Unavailable")))
+
+    def test_a_live_sports_without_api_channels_is_probed_as_before(self):
+        del self.routes["/api/channels"]
+        self.sync.once()
+        self.assertTrue(self.on_demand & set(self.probed()))
+        self.assertTrue(self.pushed())
+
+
 class FeedToken(unittest.TestCase):
     def test_rex_is_sent_its_feed_token_when_there_is_one(self):
         given = []
@@ -796,6 +932,15 @@ class Lineup(unittest.TestCase):
         self.assertEqual([(programme["title"], programme["start"], programme["end"]) for programme in within[2:5]], [
             ("NFL 1", kickoff - 600, kickoff), ("Kansas City Chiefs at Denver Broncos", kickoff, kickoff + 195 * 60),
             ("NFL 1", kickoff + 195 * 60, rex_live_sports.epoch("2026-11-02T01:20Z"))])
+
+    def test_a_slot_plays_a_measured_copy_over_an_on_demand_one(self):
+        # DaddyLive's copy of the game, unprobed with a 1080p template and the shortest name,
+        # would win on height and name; the slot plays the copy whose stream was measured.
+        meta = next(meta for meta in self.catalog["metas"] if meta["name"] == "Kansas City Chiefs vs Denver Broncos")
+        self.catalog["metas"].append(dict(meta, id="lstv-dl-9999", name="Chiefs vs Broncos", key="chiefsvsbroncos/"))
+        self.routes["/api/channels"] = [{"id": "dl-9999", "source": "daddylive", "alive": False, "on_demand": True}]
+        self.sync.once()
+        self.assertEqual(self.sync.routes["slot-nfl-1"], "rx-nfl-streams-10")
 
     def test_slots(self):
         # The shortest name of a game's channel, `Chiefs vs Broncos`, with a smaller picture.

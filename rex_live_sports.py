@@ -14,7 +14,8 @@ One process does two things:
   which live-sports' own path does not have), and `GET /<directory>/art/<picture>.png` serves
   each channel's poster and background.
 * a sync loop that registers with rex's feed API (`docs/feed-api.md` in every rex download)
-  and pushes every channel that plays, each probed once a day.
+  and pushes every channel that plays, each probed once a day. A channel live-sports lists on
+  demand (unchecked, started only when someone plays it) is pushed unprobed.
 
 The pictures are made here, with ffmpeg: rex fetches artwork only from public hosts or from the
 source itself, and live-sports' own poster is an SVG on your network. A channel iptv-org has a
@@ -504,6 +505,39 @@ def item(config, key, meta, probe, art=None):
     }
 
 
+# What rex is told an on-demand channel holds until a probe of its own is kept: the probe of a
+# real DaddyLive channel through live-sports (dl-73 from fun, 2026-12-22), a live HLS stream of
+# 1080p H.264, field order read as live-sports' DaddyLive feeds are progressive. rex never plays
+# an `.m3u8` directly; it converts it, and replaces the streams when a later probe differs.
+ON_DEMAND_PROBE = {
+    "streams": [
+        {"index": 0, "codec_name": "h264", "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+         "profile": "High", "codec_type": "video", "codec_tag_string": "[27][0][0][0]", "codec_tag": "0x001b",
+         "width": 1920, "height": 1080, "coded_width": 1920, "coded_height": 1080, "has_b_frames": 1,
+         "sample_aspect_ratio": "1:1", "display_aspect_ratio": "16:9", "pix_fmt": "yuv420p", "level": 40,
+         "color_range": "tv", "color_space": "bt709", "color_transfer": "bt709", "color_primaries": "bt709",
+         "field_order": "progressive", "r_frame_rate": "50/1", "avg_frame_rate": "50/1", "time_base": "1/90000"},
+        {"index": 1, "codec_name": "ac3", "codec_long_name": "ATSC A/52A (AC-3)", "codec_type": "audio",
+         "codec_tag_string": "[129][0][0][0]", "codec_tag": "0x0081", "sample_fmt": "fltp", "sample_rate": "48000",
+         "channels": 2, "channel_layout": "stereo", "time_base": "1/90000", "bit_rate": "384000"},
+    ],
+    "format": {"nb_streams": 2, "nb_programs": 1, "format_name": "hls", "format_long_name": "Apple HTTP Live Streaming"},
+}
+
+
+def on_demand_ids(rows):
+    """The channel ids live-sports lists without checking them (`on_demand` in /api/channels):
+    DaddyLive's since 2026-12-21, whose edge refuses an IP that asks for many channels in a
+    short time, and which live-sports starts at most four of in ten minutes."""
+    return {str(row.get("id")) for row in rows or [] if isinstance(row, dict) and row.get("on_demand")}
+
+
+def paced(error):
+    """ffprobe's error for a 429 from live-sports: a channel told to wait, not a dead one. The
+    status itself, not any 429 in the message: channel ids hold digits (`cv-9652429`)."""
+    return re.search(r"HTTP error 429\b|\b429 Too Many Requests", str(error)) is not None
+
+
 def playable(probe):
     """An HLS probe with a moving picture: what rex plays as a live channel. live-sports shows a
     placeholder while a channel warms up, a 0x0 png with no sound, which rex cannot convert."""
@@ -525,6 +559,8 @@ class Sync:
         self.espn = {}  # (league, day) -> (when it was fetched, its games)
         self.slotted = None  # slot key -> the probe of its last game
         self.pushed = {}  # item id -> its channel as last pushed, which rex keeps while an item has none
+        self.on_demand = None  # channel ids live-sports lists unchecked: never probed here
+        self.unmeasured = set()  # channel ids whose probe this sync is not a fresh measurement
         self.now = time.time
 
     def rex(self, method, path, body=None):
@@ -577,9 +613,26 @@ class Sync:
             raise RuntimeError(out.stderr.decode(errors="replace").strip()[-300:] or "ffprobe failed")
         return json.loads(out.stdout)
 
+    def kept(self, channel):
+        """The channel's last kept probe, however old, when it plays; else None."""
+        try:
+            with open(os.path.join(self.config["cache"], channel + ".json")) as handle:
+                probe = json.load(handle)
+        except (OSError, ValueError):
+            return None
+        return probe if playable(probe) else None
+
     def probe(self, channel):
         """The channel's probe, kept `probe_hours`: a channel can change mirror, and with it its
-        streams. None when it does not play now."""
+        streams. None when it does not play now.
+
+        An on-demand channel is never probed: probing starts it, and live-sports lets only a few
+        start in ten minutes, so probing a whole catalog of them took every start a viewer could
+        have had. It gets its last kept probe or ON_DEMAND_PROBE. A channel live-sports answers
+        429 (told to wait) keeps its last probe, or that one, rather than being dropped."""
+        if channel in (self.on_demand or ()):
+            self.unmeasured.add(channel)
+            return self.kept(channel) or json.loads(json.dumps(ON_DEMAND_PROBE))
         path = os.path.join(self.config["cache"], channel + ".json")
         try:
             if time.time() - os.path.getmtime(path) < self.config["probe_hours"] * 3600:
@@ -594,6 +647,10 @@ class Sync:
         try:
             probe = self.ffprobe("%s/stream/%s" % (self.config["live_sports_url"], channel))
         except Exception as error:
+            if paced(error):
+                LOG.info("%s: live-sports asks to wait (429); keeping it", channel)
+                self.unmeasured.add(channel)
+                return self.kept(channel) or json.loads(json.dumps(ON_DEMAND_PROBE))
             LOG.info("%s: %s", channel, error)
             return None
         if not playable(probe):
@@ -901,11 +958,11 @@ class Sync:
         for base, (sport, count) in enumerate(self.config["slots"].items(), SLOTS_FROM):
             for at in range(1, int(count) + 1):
                 key, title = "slot-%s-%d" % (slug(sport), at), "%s %d" % (sport, at)
-                found = sorted(((height(probes[channel]), -len(str(meta.get("name"))), channel)
+                found = sorted(((channel not in self.unmeasured, height(probes[channel]), -len(str(meta.get("name"))), channel)
                                 for channel, meta in playing.get(title, {}).items() if probes[channel]), reverse=True)
-                self.routes[key] = found[0][2] if found else None
+                self.routes[key] = found[0][-1] if found else None
                 if found:
-                    self.slotted[key] = probes[found[0][2]]
+                    self.slotted[key] = probes[found[0][-1]]
                 if self.slotted.get(key):
                     meta = {"name": title, "genre": sport, "number": "%d.%d" % (base, at), "slot": True,
                             "games": one_at_a_time([game["programme"] for game in lanes.get(title, [])])}
@@ -920,6 +977,24 @@ class Sync:
 
     def once(self):
         catalog = get_json(self.config["live_sports_url"] + "/catalog/tv/all.json")
+        try:
+            self.on_demand = on_demand_ids(get_json(self.config["live_sports_url"] + "/api/channels"))
+        except urllib.error.HTTPError as error:
+            if error.code != 404:
+                if self.on_demand is None:
+                    # Unknown which channels are on demand: probing them all would take every
+                    # start live-sports allows. Try again next round.
+                    LOG.info("live-sports /api/channels: %s; waiting", error)
+                    return
+                LOG.info("live-sports /api/channels: %s; keeping the last list", error)
+            else:
+                self.on_demand = set()  # an older live-sports: nothing is on demand
+        except Exception as error:
+            if self.on_demand is None:
+                LOG.info("live-sports /api/channels: %s; waiting", error)
+                return
+            LOG.info("live-sports /api/channels: %s; keeping the last list", error)
+        self.unmeasured = set()
         listed = channels(self.config, catalog, self.config["lineup"])
         if not listed_metas(catalog):
             # live-sports lists nothing until its first checks finish after a start.
@@ -935,8 +1010,11 @@ class Sync:
         # under one name at once, each was a row of its own, and rex-fun's Live Sports showed
         # ESPN+ USA 21 times (2026-11-01). Names are compared whole: different channels can share
         # a key's spelling (`espn-usa`), and keep their `-2`.
+        # A copy whose stream was measured now wins over one pushed on a template or an old probe
+        # (on demand, or told to wait): the relay plays the row's copy, and that one may not start.
         items, named = [], set()
-        for (key, _, meta), probe, pictures in zip(listed, probes, art):
+        rows = list(zip(listed, probes, art))
+        for (key, channel, meta), probe, pictures in sorted(rows, key=lambda row: row[0][1] in self.unmeasured):
             name = str(meta.get("name") or key).strip().lower()
             if probe and name not in named:
                 named.add(name)
