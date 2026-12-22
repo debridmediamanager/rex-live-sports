@@ -572,6 +572,31 @@ class OnDemand(unittest.TestCase):
         self.assertFalse(self.on_demand & set(self.probed()))
         self.assertFalse(self.pushed())  # waited for the next round instead
 
+    def test_a_failure_after_an_empty_list_still_probes_no_on_demand_channel(self):
+        self.sync.on_demand = set()  # live-sports answered an empty list at its start
+        with unittest.mock.patch.object(rex_live_sports, "get_json", side_effect=self.flaky_get_json):
+            self.sync.once()
+        self.assertFalse(self.on_demand & set(self.probed()))
+
+    def test_ffprobe_runs_with_warnings_so_a_429_is_named(self):
+        command = []
+        real = subprocess.run
+
+        def run(args, **kwargs):
+            if args[0] == self.config["ffprobe"] and "-h" not in args:
+                command.extend(args)
+            return real(args, **kwargs)
+
+        with unittest.mock.patch.object(rex_live_sports.subprocess, "run", side_effect=run):
+            self.sync.ffprobe(self.config["live_sports_url"] + "/stream/x")
+        self.assertEqual(command[command.index("-v") + 1], "warning")
+
+    def test_a_later_measurement_clears_unmeasured(self):
+        checked = next(row["id"] for row in API_CHANNELS_ON_DEMAND if not row.get("on_demand"))
+        self.sync.unmeasured.add(checked)
+        self.assertTrue(self.sync.probe(checked))
+        self.assertNotIn(checked, self.sync.unmeasured)
+
     def flaky_get_json(self, url, timeout=60):
         if url.endswith("/api/channels"):
             raise urllib.error.HTTPError(url, 500, "Internal Server Error", {}, None)
@@ -588,14 +613,21 @@ class OnDemand(unittest.TestCase):
         self.assertEqual(len(pushed), 1)
         self.assertEqual(pushed[0]["media_info"], self.kept_probe(twin["id"][len("lstv-"):]))
         self.assertEqual(self.sync.routes[pushed[0]["id"][len("ls-"):]], twin["id"][len("lstv-"):])
+        # The row keeps the first copy's key (and so its number and guide row) whichever plays.
+        self.assertEqual(pushed[0]["id"], "ls-" + rex_live_sports.slug(dl["name"]))
 
     def kept_probe(self, channel):
         with open(os.path.join(self.config["cache"], channel + ".json")) as handle:
             return json.load(handle)
 
     def test_paced_reads_the_status_not_a_channel_id(self):
+        # jellyfin-ffmpeg 8.1.3 on fun, -v error and -v warning; FFmpeg 6.1's warning line.
         self.assertTrue(rex_live_sports.paced(RuntimeError(
-            "[http @ 0x55] HTTP error 429 Too Many Requests\nhttp://x/stream/dl-1: Server returned 4XX Client Error")))
+            "http://127.0.0.1:18429/stream/dl-1: Server returned 429 Too Many Requests")))
+        self.assertTrue(rex_live_sports.paced(RuntimeError(
+            "[http @ 0x55] HTTP error 429 Too Many Requests\nhttp://x/stream/dl-1: Server returned 4XX Client Error, but not one of 40{0,1,3,4}")))
+        self.assertFalse(rex_live_sports.paced(RuntimeError(
+            "http://x/stream/dl-1: Server returned 4XX Client Error, but not one of 40{0,1,3,4}")))
         self.assertFalse(rex_live_sports.paced(RuntimeError(
             "http://x/stream/cv-9652429: Server returned 503 Service Unavailable")))
 

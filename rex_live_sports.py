@@ -535,7 +535,7 @@ def on_demand_ids(rows):
 def paced(error):
     """ffprobe's error for a 429 from live-sports: a channel told to wait, not a dead one. The
     status itself, not any 429 in the message: channel ids hold digits (`cv-9652429`)."""
-    return re.search(r"HTTP error 429\b|\b429 Too Many Requests", str(error)) is not None
+    return re.search(r"HTTP error 429\b|returned 429\b|\b429 Too Many Requests", str(error)) is not None
 
 
 def playable(probe):
@@ -601,7 +601,9 @@ class Sync:
         return probe
 
     def run_ffprobe(self, args, url):
-        command = [self.config["ffprobe"], "-v", "error", "-print_format", "json"] + args
+        # Warnings too: FFmpeg before 7 names an HTTP 429 only in a warning ("HTTP error 429"),
+        # its error being a generic "4XX Client Error", and a 429 is a channel told to wait.
+        command = [self.config["ffprobe"], "-v", "warning", "-print_format", "json"] + args
         if self.picky is None:
             # FFmpeg 7.1+ refuses HLS segments named without a media extension unless told not to.
             help_text = subprocess.run([self.config["ffprobe"], "-h", "demuxer=hls"], capture_output=True, text=True).stdout
@@ -641,6 +643,7 @@ class Sync:
                 # Probes kept before field_order was read are probed again once.
                 if playable(kept) and all(stream.get("field_order") not in (None, "unknown") for stream in kept["streams"]
                                           if stream.get("codec_type") == "video"):
+                    self.unmeasured.discard(channel)
                     return kept
         except (OSError, ValueError):
             pass
@@ -660,6 +663,7 @@ class Sync:
         with open(path + ".tmp", "w") as handle:
             json.dump(probe, handle)
         os.replace(path + ".tmp", path)
+        self.unmeasured.discard(channel)
         return probe
 
     def logo_index(self):
@@ -981,19 +985,15 @@ class Sync:
             self.on_demand = on_demand_ids(get_json(self.config["live_sports_url"] + "/api/channels"))
         except urllib.error.HTTPError as error:
             if error.code != 404:
-                if self.on_demand is None:
-                    # Unknown which channels are on demand: probing them all would take every
-                    # start live-sports allows. Try again next round.
-                    LOG.info("live-sports /api/channels: %s; waiting", error)
-                    return
-                LOG.info("live-sports /api/channels: %s; keeping the last list", error)
-            else:
-                self.on_demand = set()  # an older live-sports: nothing is on demand
-        except Exception as error:
-            if self.on_demand is None:
+                # Which channels are on demand is unknown this round (an older list can predate
+                # channels the catalog has now): probing them would take every start
+                # live-sports allows. Try again next round.
                 LOG.info("live-sports /api/channels: %s; waiting", error)
                 return
-            LOG.info("live-sports /api/channels: %s; keeping the last list", error)
+            self.on_demand = set()  # an older live-sports: nothing is on demand
+        except Exception as error:
+            LOG.info("live-sports /api/channels: %s; waiting", error)
+            return
         self.unmeasured = set()
         listed = channels(self.config, catalog, self.config["lineup"])
         if not listed_metas(catalog):
@@ -1012,13 +1012,20 @@ class Sync:
         # a key's spelling (`espn-usa`), and keep their `-2`.
         # A copy whose stream was measured now wins over one pushed on a template or an old probe
         # (on demand, or told to wait): the relay plays the row's copy, and that one may not start.
-        items, named = [], set()
-        rows = list(zip(listed, probes, art))
-        for (key, channel, meta), probe, pictures in sorted(rows, key=lambda row: row[0][1] in self.unmeasured):
+        # The row keeps its first playing copy's key, number and pictures, so it stays the same
+        # row in rex and the guide; it plays a measured copy when one of the name has one.
+        items, chosen = [], {}  # name -> [key, meta, pictures, probe, channel]
+        for (key, channel, meta), probe, pictures in zip(listed, probes, art):
             name = str(meta.get("name") or key).strip().lower()
-            if probe and name not in named:
-                named.add(name)
-                items.append(item(self.config, key, meta, probe, pictures))
+            if not probe:
+                continue
+            if name not in chosen:
+                chosen[name] = [key, meta, pictures, probe, channel]
+            elif chosen[name][4] in self.unmeasured and channel not in self.unmeasured:
+                chosen[name][3:] = [probe, channel]
+        for key, meta, pictures, probe, channel in chosen.values():
+            self.routes[key] = channel
+            items.append(item(self.config, key, meta, probe, pictures))
         metas = {"ls-" + key: meta for key, _, meta in listed}
         if self.config["lineup"] is not None:
             games = self.schedule()

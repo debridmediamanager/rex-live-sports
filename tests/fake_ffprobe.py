@@ -14,8 +14,8 @@ if os.environ.get("FAKE_FFPROBE_LOG"):
     with open(os.environ["FAKE_FFPROBE_LOG"], "a") as log:
         log.write(url + "\n")
 if any(url.endswith("/" + channel) for channel in os.environ.get("FAKE_FFPROBE_429", "").split(",") if channel):
-    # As jellyfin-ffmpeg's ffprobe reports live-sports pacing a DaddyLive start (fun, 2026-12-22).
-    sys.stderr.write("[http @ 0x55] HTTP error 429 Too Many Requests\n%s: Server returned 4XX Client Error, but not one of 40{0,1,3,4}\n" % url)
+    # As jellyfin-ffmpeg 8.1.3's ffprobe -v warning reports a 429 (fun, 2026-12-22).
+    sys.stderr.write("[http @ 0x55855570bf00] HTTP error 429 Too Many Requests\n%s: Server returned 429 Too Many Requests\n" % url)
     sys.exit(1)
 if any(url.endswith("/" + channel) for channel in os.environ.get("FAKE_FFPROBE_FAIL", "").split(",") if channel):
     sys.stderr.write("%s: Server returned 503 Service Unavailable\n" % url)
