@@ -2,8 +2,11 @@ name: test
 on: [push, pull_request]
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Python 3.9 is the oldest the README promises; Ubuntu 26.04 runners have no 3.9 build
+    # (CI failed setting it up on 2026-12-11), so the 3.9 job runs on 22.04.
+    runs-on: ${{ matrix.python == '3.9' && 'ubuntu-22.04' || 'ubuntu-latest' }}
     strategy:
+      fail-fast: false
       matrix:
         python: ["3.9", "3.12"]
     steps:
