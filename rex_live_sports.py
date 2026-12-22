@@ -982,7 +982,12 @@ class Sync:
     def once(self):
         catalog = get_json(self.config["live_sports_url"] + "/catalog/tv/all.json")
         try:
-            self.on_demand = on_demand_ids(get_json(self.config["live_sports_url"] + "/api/channels"))
+            rows = get_json(self.config["live_sports_url"] + "/api/channels")
+            if not isinstance(rows, list) or (not rows and listed_metas(catalog)):
+                # An error object, or nothing while the catalog lists channels: not a list to
+                # trust this round.
+                raise ValueError("no channel list in the answer")
+            self.on_demand = on_demand_ids(rows)
         except urllib.error.HTTPError as error:
             if error.code != 404:
                 # Which channels are on demand is unknown this round (an older list can predate
@@ -1001,7 +1006,10 @@ class Sync:
             LOG.info("live-sports lists no channel that plays yet")
             return
         self.register()
-        self.routes.update({key: channel for key, channel, _ in listed})
+        # New keys get a route now; a row already routed keeps its copy until this round picks
+        # (a measured copy may be what it plays, and the relay answers while this runs).
+        for key, channel, _ in listed:
+            self.routes.setdefault(key, channel)
         self.logo_index()
         with ThreadPoolExecutor(8) as pool:
             probes = list(pool.map(lambda row: self.probe(row[1]), listed))

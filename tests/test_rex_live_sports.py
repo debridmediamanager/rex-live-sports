@@ -597,6 +597,26 @@ class OnDemand(unittest.TestCase):
         self.assertTrue(self.sync.probe(checked))
         self.assertNotIn(checked, self.sync.unmeasured)
 
+    def test_an_error_object_or_empty_list_is_not_a_channel_list(self):
+        for answer in ({"error": "starting"}, []):
+            self.routes["/api/channels"] = answer
+            self.sync.once()
+            self.assertFalse(self.on_demand & set(self.probed()), answer)
+            self.assertFalse(self.pushed(), answer)
+
+    def test_a_measured_route_is_not_swapped_back_while_a_round_runs(self):
+        dl = next(meta for meta in CATALOG_ON_DEMAND["metas"] if meta["id"][len("lstv-"):] in self.on_demand)
+        checked = next(meta for meta in CATALOG_ON_DEMAND["metas"] if meta["id"][len("lstv-"):] not in self.on_demand)
+        twin = dict(checked, name=dl["name"])
+        self.routes["/catalog/tv/all.json"] = {"metas": [dl, twin]}
+        self.sync.once()
+        key = rex_live_sports.slug(dl["name"])
+        seen = []
+        probe = self.sync.probe
+        self.sync.probe = lambda channel: seen.append(self.sync.routes[key]) or probe(channel)
+        self.sync.once()
+        self.assertEqual(set(seen), {twin["id"][len("lstv-"):]})
+
     def flaky_get_json(self, url, timeout=60):
         if url.endswith("/api/channels"):
             raise urllib.error.HTTPError(url, 500, "Internal Server Error", {}, None)
